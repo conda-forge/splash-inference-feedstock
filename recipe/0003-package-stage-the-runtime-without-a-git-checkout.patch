@@ -1,0 +1,36 @@
+From: Christian Bourjau <christian.bourjau@quantco.com>
+Subject: [PATCH] package: stage the runtime without a git checkout
+
+stage_runtime enumerates the files it copies with git ls-files, which fails
+outside a git checkout: conda-forge builds the release tarball, which holds
+no .git. The source tree here is that tarball, so it holds exactly what git
+tracks and nothing else, and a walk of install/ and server/ plus the license
+files stages the same set without git, and without an allowlist that goes
+stale when upstream adds a file.
+---
+--- a/dev/tools/package.py
++++ b/dev/tools/package.py
+@@ -73,11 +73,18 @@
+
+
+ def stage_runtime(destination, version, checkout=None):
+-    """Copy into destination what git tracks of the installer and the server, so no
+-    stray file or token, and the built engine, and write its release.json, with checkout
+-    for the command line's archive."""
+-    tracked = git("ls-files", "-z", "--", "install", "server", *LICENSE_FILES)
+-    for name in tracked.split("\0")[:-1]:
++    """Copy into destination the installer and the server as the source tree holds
++    them -- a release tarball, which holds no stray file or token -- with the built
++    engine, and write its release.json, with checkout for the command line's
++    archive."""
++    tracked = [
++        str(path.relative_to(ROOT))
++        for folder in ("install", "server")
++        for path in sorted((ROOT / folder).rglob("*"))
++        if path.is_file()
++    ]
++    tracked += [name for name in LICENSE_FILES if (ROOT / name).is_file()]
++    for name in tracked:
+         (destination / name).parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy2(ROOT / name, destination / name)
+     (destination / "engine").mkdir()

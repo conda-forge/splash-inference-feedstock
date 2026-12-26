@@ -14,6 +14,7 @@ source:
   patches:
     - 0001-Makefile-honor-CPPFLAGS-CXXFLAGS-and-LDFLAGS.patch
     - 0002-paths-run-a-packaged-runtime-s-helpers-with-its-own-Python.patch
+    - 0003-package-stage-the-runtime-without-a-git-checkout.patch
 
 build:
   number: 0

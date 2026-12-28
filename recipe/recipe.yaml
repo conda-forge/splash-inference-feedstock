@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: splash-inference
-  version: "1.9.2"
+  version: "1.9.3"
 
 package:
   name: ${{ name }}
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://github.com/incoai/splash/archive/${{ version }}.tar.gz
-  sha256: 7d5c84ec5da31ab41827ed814f292f43fd39ddbb8f9b997cd09447a85cf4a250
+  sha256: 5ec2d25220b104e9cdb676e2813b3fcc462e6af7ba1f86a23e5d88a34f4ea662
   patches:
     - 0001-Makefile-honor-CPPFLAGS-CXXFLAGS-and-LDFLAGS.patch
     - 0002-paths-run-a-packaged-runtime-s-helpers-with-its-own-Python.patch
